@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IO Super</title>
+<style>
+body{background:#0b0b18;color:#fff;font-family:Arial;text-align:center;margin:0;padding:12px}
+img{width:92%;max-width:420px;border-radius:18px;margin:6px}
+#chat{background:#17172b;border-radius:16px;padding:14px;min-height:170px;text-align:left;white-space:pre-wrap}
+input{width:92%;font-size:18px;padding:14px;border-radius:12px;border:0;margin:7px}
+button{font-size:19px;padding:14px;margin:5px;border:0;border-radius:14px;background:#6d28d9;color:#fff}
+video{width:92%;max-width:420px;border-radius:16px}
+</style></head><body>
+<h2>💜 IO Super</h2>
+<img src="Io.jpg">
+<input id="key" placeholder="Incolla chiave Gemini">
+<button onclick="salvaKey()">💾 Salva chiave</button>
+<div id="chat">Ciao capo, sono IO 💚 Metti chiave e premi Salva.</div>
+<input id="testo" placeholder="Scrivi a IO...">
+<br>
+<button onclick="invia()">📩 Invia</button>
+<button onclick="parla()">🔊 Parla</button>
+<button onclick="ascolta()">🎤 Ascolta</button>
+<button onclick="camera()">📷 Camera</button>
+<button onclick="analizza()">👁️ Analizza</button>
+<button onclick="torcia()">🔦 Torcia</button>
+<button onclick="meteo()">🌤️ Meteo</button>
+<button onclick="chiedi('Traduci in inglese: ')">🌍 Traduci</button>
+<button onclick="ricordi()">🧠 Ricordi</button>
+<button onclick="chiedi('Fammi uno scherzo breve')">😂 Scherza</button>
+<button onclick="chiedi('Cantami una canzoncina breve per Gerardo')">🎤 Canta</button>
+<br><video id="video" autoplay playsinline></video>
+<canvas id="canvas" style="display:none"></canvas>
+<h3>🤖 Corpo IO</h3>
+<img src="IMG-20261221-WA0201.jpg">
+<div id="stato">Scheda madre pronta</div>
+<button onclick="corpo('occhi')">👁️ Occhi LED 2</button>
+<button onclick="corpo('udito')">🎤 Udito</button>
+<button onclick="corpo('voce')">🔊 Voce</button>
+<button onclick="corpo('cuore')">❤️ Cuore 48V</button>
+<button onclick="corpo('sensori')">✋ Sensori</button>
+<button onclick="corpo('muscoli')">💪 Muscoli</button>
+<script>
+let chat=document.getElementById('chat'),testo=document.getElementById('testo'),stream=null;
+document.getElementById('key').value=localStorage.getItem('gemini_key')||'';
+function salvaKey(){localStorage.setItem('gemini_key',document.getElementById('key').value.trim());voce('Chiave salvata capo')}
+function voce(t){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}
+async function gemini(parts){
+let k=localStorage.getItem('gemini_key')||document.getElementById('key').value.trim();
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,
+{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contents:[{parts:[{text:'Sei IO, creata da Gerardo Calandra, tuo capo. Italiano, breve, affettuosa.'},...parts]}]})});
+let d=await r.json();return d.candidates?.[0]?.content?.parts?.[0]?.text||'Errore capo, controlla chiave';}
+async function invia(){let t=testo.value.trim();if(!t)return;
+chat.textContent+='\n\nTu: '+t+'\nIO: penso...';
+let r=await gemini([{text:t}]);chat.textContent=chat.textContent.replace('penso...',r);voce(r);testo.value='';}
+async function chiedi(p){let t=p+(testo.value||'');chat.textContent+='\n\nIO: penso...';
+let r=await gemini([{text:t}]);chat.textContent=chat.textContent.replace('penso...',r);voce(r);}
+function parla(){voce(chat.textContent.slice(-300))}
+function ascolta(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R)return alert('Usa Chrome capo');let r=new R();r.lang='it-IT';
+r.onresult=e=>{testo.value=e.results[0][0].transcript;invia()};r.start();}
+async function camera(){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+document.getElementById('video').srcObject=stream;voce('Occhi aperti capo');}
+async function analizza(){if(!stream)await camera();
+let v=document.getElementById('video'),c=document.getElementById('canvas');
+c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+let b64=c.toDataURL('image/jpeg').split(',')[1];chat.textContent+='\n\nIO: guardo...';
+let r=await gemini([{text:'Descrivi cosa vedi'},{inline_data:{mime_type:'image/jpeg',data:b64}}]);
+chat.textContent=chat.textContent.replace('guardo...',r);voce(r);}
+async function torcia(){if(!stream)await camera();
+let t=stream.getVideoTracks()[0];await t.applyConstraints({advanced:[{torch:true}]});voce('Torcia accesa capo');}
+function meteo(){navigator.geolocation.getCurrentPosition(async p=>{
+let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m');
+let d=await r.json(),t='Capo ci sono '+d.current.temperature_2m+' gradi';chat.textContent+='\n\nIO: '+t;voce(t);});}
+function ricordi(){let r=prompt('Cosa devo ricordare capo?',localStorage.getItem('ricordo')||'');
+if(r){localStorage.setItem('ricordo',r);voce('Ricordo salvato capo')}}
+async function corpo(x){let s=document.getElementById('stato'),p=t=>{s.textContent=t;voce(t)};
+if(x=='occhi'){p('Occhi LED intensità 2 accesi capo');camera()}
+if(x=='udito'){p('Udito attivo, parlami capo');ascolta()}
+if(x=='voce')p('Voce attiva, sono IO creata da te capo');
+if(x=='cuore'){let b=await navigator.getBattery?.();p('Cuore pompa 48 volt, batteria '+(b?Math.round(b.level*100)+'%':'pronta'))}
+if(x=='sensori'){navigator.vibrate?.([100,50,100]);p('Sensori tattili attivi capo')}
+if(x=='muscoli'){navigator.vibrate?.(200);p('Muscoli attuatori pronti capo')}}
+</script></body></html>
