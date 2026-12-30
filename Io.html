@@ -84,14 +84,7 @@ function youtube(q){q=q||prompt('Cerca su YouTube');if(q)apri('https://www.youtu
 function google(q){q=q||prompt('Cerca su Google');if(q)apri('https://www.google.com/search?q='+encodeURIComponent(q))}
 async function camera(){try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:true});video.style.display='block';parla('Camera aperta')}catch(e){parla('Camera negata')}}
 galleria.onchange=()=>{if(galleria.files[0])parla('Foto scelta '+galleria.files[0].name)};
-async function torcia(){
- try{
-  if(!streamTorcia){streamTorcia=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
-  torciaOn=!torciaOn;
-  await streamTorcia.getVideoTracks()[0].applyConstraints({advanced:[{torch:torciaOn}]});
-  parla('Torcia '+(torciaOn?'accesa':'spenta'));
- }catch(e){parla('Torcia non permessa su questo telefono')}
-}
+async function torcia(){try{if(!streamTorcia){streamTorcia=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}torciaOn=!torciaOn;await streamTorcia.getVideoTracks()[0].applyConstraints({advanced:[{torch:torciaOn}]});parla('Torcia '+(torciaOn?'accesa':'spenta'));}catch(e){parla('Torcia non permessa su questo telefono')}}
 function vibra(){navigator.vibrate&&navigator.vibrate([200,100,200,100,400]);parla('Vibrazione')}
 function timerIO(){let m=prompt('Timer minuti','1');if(m){parla('Timer '+m+' minuti partito');setTimeout(()=>{navigator.vibrate&&navigator.vibrate([500,200,500]);parla('Timer finito capo')},Number(m)*60000)}}
 function schermo(){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();parla('Schermo intero')}
